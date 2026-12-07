@@ -2,7 +2,31 @@
 
 ORBI is a palm-sized desk companion with a 1.3-inch OLED face. Double-tap its touch pad and hearts float up. Start music on a connected Windows laptop and it puts on headphones. Ask a question in the desktop app and ORBI displays the answer one page at a time.
 
-[Download Windows companion v13](downloads/ORBI_Desktop_13.zip?raw=true) · [Build ORBI](#build-orbi) · [Wire the modules](#wiring) · [Connect your computer](#desktop-companion) · [Learn the gestures](#touch-controls)
+[Legacy Windows companion v13](downloads/ORBI_Desktop_13.zip?raw=true) · [Build ORBI](#build-orbi) · [Wire the modules](#wiring) · [Connect your computer](#desktop-companion) · [Learn the gestures](#touch-controls)
+
+## Update v0.04 — Emotion Engine 2 + Live Laptop Telemetry
+
+**Latest development release:** v0.04 · firmware OS 2.2
+
+| Added | Changed | Removed / replaced |
+| --- | --- | --- |
+| Spring-based gaze and blink-style transitions | HQ Face Studio can select all 15 existing moods | Instant standard-eye mood changes |
+| CPU, RAM, NVIDIA GPU, battery and network telemetry (opt-in) | Meet ORBI mirrors the new laptop status screen | Old restriction to desktop activity presets on compatible firmware |
+| Numeric OLED status bars and thinking dots | Release labels now tracked in the changelog | No existing gameplay, weather, video or AI features intentionally removed |
+
+**Firmware:** [ORBI OS 2.2](firmware/ORBI_Single_22/ORBI_Single_22.ino). **HQ upgrade source:** [v0.04 upgrade](hq/updates/v0.04/upgrade_v004.py) and [telemetry sampler](hq/updates/v0.04/laptop_telemetry.py). The full standalone HQ ZIP is distributed in chat; these two files apply the upgrade to the previously distributed v0.03 HQ source. Copy both into the extracted v0.03 folder, run `py -3 upgrade_v004.py` once, then run `Start_ORBI.cmd`. The old desktop folder below is not the React HQ application.
+
+### Previous updates
+
+| Release | Main additions | Firmware |
+| --- | --- | --- |
+| **Update v0.03** | Full OLED menu mirroring (except answers), monochrome local video player | [OS 2.1](firmware/ORBI_Single_21/ORBI_Single_21.ino) |
+| **Update v0.02** | Live face pixels, delivery acknowledgements, thinking and triple-tap | [OS 2.0](firmware/ORBI_Single_20/ORBI_Single_20.ino) |
+| **Update v0.01** | HQ foundation, OLED-only AI, response page navigation | [v12](firmware/ORBI_Single_12/ORBI_Single_12.ino) |
+
+[Full changelog — Added / Changed / Removed](CHANGELOG.md)
+
+Telemetry is opt-in, sampled locally; missing values are shown as unavailable. AI answers are never mirrored in HQ. The live OLED display is not a separate face animation.
 
 ## Meet the faces
 
@@ -26,13 +50,13 @@ Use a Seeed Studio XIAO ESP32C3, a four-pin 128 × 64 SH1106 I²C OLED and a 3.3
 
 ## Build ORBI
 
-1. Open [ORBI_Single_12.ino](firmware/ORBI_Single_12/ORBI_Single_12.ino) in Arduino IDE. Install the **esp32 by Espressif Systems** board package and select **XIAO_ESP32C3**.
+1. Open [ORBI_Single_22.ino](firmware/ORBI_Single_22/ORBI_Single_22.ino) in Arduino IDE. Install the **esp32 by Espressif Systems** board package and select **XIAO_ESP32C3**.
 2. Install **Adafruit SH110X**, **Adafruit GFX Library** and **ArduinoJson 7.x**. Accept library dependencies when prompted.
 3. For weather and clock sync, enter a 2.4 GHz network in the local sketch's `WIFI_NAME` and `WIFI_PASS` fields. Keep those values private. Blank credentials support offline faces, games and the focus timer.
 4. Enable **USB CDC On Boot** when available. Select the board's COM port, verify and upload. If the application exceeds the default partition, the XIAO board menu offers **Minimal SPIFFS (1.9MB APP with OTA)**.
 5. Try a double tap on the face. Floating hearts confirm that the touch input reaches the sketch.
 
-## Desktop companion
+## Desktop companion (legacy v13)
 
 ![Headphones for music, antenna for AI, glasses for coding, book for study and controller for gaming](assets/desktop-faces.svg)
 
@@ -44,7 +68,7 @@ ollama pull gemma3:1b
 
 Close Arduino Serial Monitor. Run [Start_ORBI.cmd](desktop/Start_ORBI.cmd) **from the downloaded desktop folder**, select the XIAO's COM port and click **Connect**. Type a question and press Enter. For activity expressions, choose **Auto** in the app and **Auto mood** on the device. Windows app and player support varies. You can also select an activity manually.
 
-Activity detection uses foreground app information and Windows media sessions locally. The laptop sends a mood number or answer page over USB. The full answer is shown on the laptop. English and Roman Hindi work best with the OLED's built-in font. [Windows app source](desktop/companion.py) · [Setup and troubleshooting](desktop/README.txt)
+Activity detection uses foreground app information and Windows media sessions locally. The laptop sends a mood number or answer page over USB. The original v13 displayed answers on the laptop; the current HQ does not. English and Roman Hindi work best with the OLED's built-in font. [Windows app source](desktop/companion.py) · [Setup and troubleshooting](desktop/README.txt)
 
 ## Touch controls
 
@@ -65,4 +89,4 @@ The USB-powered prototype has a 33.5 × 18.8 mm OLED window, a 23 × 29 mm touch
 
 [Body STL](enclosure/ORBI_P1_Body.stl) · [Snap-fit back STL](enclosure/ORBI_P1_Back.stl)
 
-**Build status.** This repository packages the v12 firmware and v13 Windows launcher. A physical XIAO upload and end-to-end Windows/OLED test have not been verified for this release.
+**Build status.** This repository retains the v12 firmware and v13 Windows launcher alongside OS 2.0–2.2 and the HQ v0.04 upgrade sources. Full Vite build, Arduino compilation and end-to-end Windows/OLED hardware testing remain unverified.
