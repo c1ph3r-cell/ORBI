@@ -16,6 +16,12 @@ ORBI is a palm-sized desk companion with a 1.3-inch OLED face. Double-tap its to
 
 **Firmware:** [ORBI OS 2.2](firmware/ORBI_Single_22/ORBI_Single_22.ino). **HQ upgrade source:** [v0.04 upgrade](hq/updates/v0.04/upgrade_v004.py) and [telemetry sampler](hq/updates/v0.04/laptop_telemetry.py). The full standalone HQ ZIP is distributed in chat; these two files apply the upgrade to the previously distributed v0.03 HQ source. Copy both into the extracted v0.03 folder, run `py -3 upgrade_v004.py` once, then run `Start_ORBI.cmd`. The old desktop folder below is not the React HQ application.
 
+### New to ORBI?
+
+[Beginner Startup Guide — Update v0.04](docs/STARTUP_v0.04.md): prerequisites, firmware upload, first launch, AI setup, troubleshooting and upgrade instructions.
+
+**Release documentation standard:** Every future update must include a version-specific beginner startup guide, prerequisites, first-run instructions, whether firmware reflash is required, feature tests, troubleshooting, and a changelog with Added / Changed / Removed and verification status. Include the guide in the full HQ package and link it from this README.
+
 ### Previous updates
 
 | Release | Main additions | Firmware |
