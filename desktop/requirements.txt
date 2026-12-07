@@ -1,0 +1,5 @@
+pyserial>=3.5,<4
+winrt-Windows.Foundation>=3,<4
+winrt-Windows.Foundation.Collections>=3,<4
+winrt-Windows.Media>=3,<4
+winrt-Windows.Media.Control>=3,<4
