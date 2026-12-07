@@ -2,6 +2,13 @@
 
 Public release labels are v0.01, v0.02, v0.03 and v0.04; firmware filenames and internal OS versions are separate. The first three labels are assigned retrospectively to the HQ milestones. These are development releases, not hardware-certified builds.
 
+## Update v0.04.1 — Video Playback Hotfix
+
+**Added:** OS 2.3, video mode acknowledgement, per-chunk acknowledgement, OLED render acknowledgement, confirmed frame counter and checkerboard test.
+**Changed:** Compatible HQ sends eleven short chunks (up to 96 data bytes per chunk) instead of one large frame. Early frames are skipped; actual frame rate depends on USB throughput.
+**Removed / replaced:** Unconfirmed large-frame transmission on OS 2.3; retained for legacy firmware. No other features intentionally removed.
+**Verification:** 21 mock backend tests and TypeScript syntax checks passed; Arduino compilation, full Vite build and physical playback unverified.
+
 ## Update v0.04 — Emotion Engine 2 + laptop telemetry
 **Added**
 - Firmware OS 2.2 (`ORBI_Single_22`): blink-style mood transitions, damped spring gaze, sleepy blink cadence and animated thinking dots.
