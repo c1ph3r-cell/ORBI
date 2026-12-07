@@ -288,9 +288,10 @@ static void desktopPacket(const char *line,uint32_t now);
 static void desktopPacket(const char *line,uint32_t now) {
   if (!strcmp(line,"ORBI?")) { Serial.println("ORBI12 READY"); return; }
   if (!strcmp(line,"SYNC2")) { hqSync=true; hqLast=now; Serial.println("ORBI2 SYNC"); return; }
-  if (!strcmp(line,"THINK")) { hqThinking=true; hqLast=now; page=0; showDetailPage=false; return; }
+  if (!strcmp(line,"AUTO")) { selected=-1; showMood=false; return; }
+  if (!strcmp(line,"THINK")) { hqThinking=true; hqLast=now; page=0; showDetailPage=false; hqPendingAck=0; return; }
   if (!strcmp(line,"STOPTHINK")) { hqThinking=false; return; }
-  if (!strcmp(line,"FACE")) { page=0; showDetailPage=false; hqThinking=false; return; }
+  if (!strcmp(line,"FACE")) { page=0; showDetailPage=false; hqThinking=false; hqPendingAck=0; return; }
   if (line[0]=='M' && strlen(line)==2 && line[1]>='0' && line[1]<='5') {
     desktopMode=line[1]-'0'; lastDesktop=now; hqLast=now; return;
   }
@@ -545,7 +546,7 @@ static void drawGlider(uint32_t now) {
 static void control(Gesture g,uint32_t now);
 static void control(Gesture g,uint32_t now) {
   if(page==6) {
-    if(g==Hold) page=0;
+    if(g==Hold) { page=0; hqPendingAck=0; }
     else if(g==TripleTap && answerIndex>1) Serial.println("PAGE 1");
     else if(g==Tap && answerIndex<answerCount) Serial.printf("PAGE %d\n",answerIndex+1);
     else if(g==DoubleTap && answerIndex>1) Serial.printf("PAGE %d\n",answerIndex-1);
@@ -839,7 +840,7 @@ void tickOrbi() {
       char title[22]; snprintf(title,sizeof(title),"ORBI AI  %d/%d",answerIndex,answerCount);
       header(title);
       for(int r=0;r<4;r++) label(0,15+10*r,answerRows[r]);
-      center(55,answerIndex==answerCount?"Tap: face":"Tap: next  Hold: exit");
+      center(55,answerIndex==answerCount?"2 taps: back / Hold":"Tap: next  Hold: exit");
     }
     if (focusNotice && page!=3) {
       oled.fillRect(0,49,128,15,B); center(52,"Focus complete!");
@@ -848,7 +849,7 @@ void tickOrbi() {
     if (hqSync && hqPendingAck && page==6) {
       Serial.printf("ACK %d/%d\n",answerIndex,answerCount); hqPendingAck=0;
     }
-    if (hqSync && now-hqFrame>=150) {
+    if (hqSync && now-hqFrame>=250) {
       hqFrame=now;
       // Never transmit a framebuffer of answer, clock, weather, game or focus pages.
       Serial.printf("SCREEN %d %d %d\n",page,page==6?answerIndex:0,page==6?answerCount:0);
