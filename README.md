@@ -4,9 +4,23 @@ ORBI is a palm-sized desk companion with a 1.3-inch OLED face. Double-tap its to
 
 [Legacy Windows companion v13](downloads/ORBI_Desktop_13.zip?raw=true) · [Build ORBI](#build-orbi) · [Wire the modules](#wiring) · [Connect your computer](#desktop-companion) · [Learn the gestures](#touch-controls)
 
+## Update v0.04.1 — Video Playback Hotfix
+
+**Latest development release: v0.04.1 · firmware OS 2.3**
+
+- **Added:** Checkerboard test, confirmed frame count, video-mode and chunk acknowledgements.
+- **Changed:** Smaller acknowledged USB packets; frame rate depends on throughput.
+- **Replaced:** Single unacknowledged frame transfer on compatible firmware. AI answer privacy and other features remain.
+
+[OS 2.3 firmware](firmware/ORBI_Single_23/ORBI_Single_23.ino) · [Beginner Startup Guide v0.04.1](docs/STARTUP_v0.04.1.md) · [Full changelog](CHANGELOG.md)
+
+Use the full v0.04.1 HQ hotfix ZIP distributed in chat. The old v0.04 HQ upgrade scripts are not the hotfix. Reflash OS 2.3 and test the checkerboard before playing a video.
+
+21 mock backend tests and TypeScript syntax validation passed. Physical video playback, Arduino compile and full Vite build remain unverified.
+
 ## Update v0.04 — Emotion Engine 2 + Live Laptop Telemetry
 
-**Latest development release:** v0.04 · firmware OS 2.2
+**Previous development release:** v0.04 · firmware OS 2.2
 
 | Added | Changed | Removed / replaced |
 | --- | --- | --- |
@@ -56,7 +70,7 @@ Use a Seeed Studio XIAO ESP32C3, a four-pin 128 × 64 SH1106 I²C OLED and a 3.3
 
 ## Build ORBI
 
-1. Open [ORBI_Single_22.ino](firmware/ORBI_Single_22/ORBI_Single_22.ino) in Arduino IDE. Install the **esp32 by Espressif Systems** board package and select **XIAO_ESP32C3**.
+1. Open [ORBI_Single_23.ino](firmware/ORBI_Single_23/ORBI_Single_23.ino) in Arduino IDE. Install the **esp32 by Espressif Systems** board package and select **XIAO_ESP32C3**.
 2. Install **Adafruit SH110X**, **Adafruit GFX Library** and **ArduinoJson 7.x**. Accept library dependencies when prompted.
 3. For weather and clock sync, enter a 2.4 GHz network in the local sketch's `WIFI_NAME` and `WIFI_PASS` fields. Keep those values private. Blank credentials support offline faces, games and the focus timer.
 4. Enable **USB CDC On Boot** when available. Select the board's COM port, verify and upload. If the application exceeds the default partition, the XIAO board menu offers **Minimal SPIFFS (1.9MB APP with OTA)**.
