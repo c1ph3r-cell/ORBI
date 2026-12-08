@@ -2,6 +2,16 @@
 
 Public release labels are v0.01, v0.02, v0.03 and v0.04; firmware filenames and internal OS versions are separate. The first three labels are assigned retrospectively to the HQ milestones. These are development releases, not hardware-certified builds.
 
+## Update v0.05 — Idle Studio & Wake Animations
+
+**Added:** OS 2.4, configurable face inactivity timeout (5–3600 seconds), uploaded monochrome wallpaper and looping clips (first 15 seconds, 2 FPS sampling), local saved media, moving moon fallback, sleeping face, two-touch wake flow and selectable Uh oh / Ummmm / Shy reactions. Live mirroring includes screensaver and wake screens; answer pixels remain private.
+
+**Changed:** Idle frame transport reuses acknowledged video packets. Touch wakes instead of opening menus during idle states; timer resets on return to the regular face. Other menus and AI thinking are protected. Public v0.05 is now Idle Studio; Automation Studio moves to v0.06.
+
+**Removed / replaced:** No existing features intentionally removed.
+
+**Verification:** User reported v0.04.1 passed physical tests. 29 mock backend tests and syntax checks passed for v0.05. Full Vite build, firmware compilation and actual v0.05 hardware testing pending.
+
 ## Update v0.04.1 — Video Playback Hotfix
 
 **Added:** OS 2.3, video mode acknowledgement, per-chunk acknowledgement, OLED render acknowledgement, confirmed frame counter and checkerboard test.
