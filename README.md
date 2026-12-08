@@ -4,9 +4,25 @@ ORBI is a palm-sized desk companion with a 1.3-inch OLED face. Double-tap its to
 
 [Legacy Windows companion v13](downloads/ORBI_Desktop_13.zip?raw=true) · [Build ORBI](#build-orbi) · [Wire the modules](#wiring) · [Connect your computer](#desktop-companion) · [Learn the gestures](#touch-controls)
 
+## Update v0.05 — Idle Studio & Wake Animations
+
+**Latest development release: v0.05 · firmware OS 2.4**
+
+| Added | Changed | Removed / replaced |
+| --- | --- | --- |
+| Configurable idle timeout, uploaded monochrome wallpaper/video loop, built-in moving moon | First touch shows sleeping face; second shows Uh oh, Ummmm or Shy, then regular face | No existing features intentionally removed |
+| Local media storage and selectable wake reactions | Meet ORBI mirrors screensaver and wake states | Automation Studio milestone deferred to v0.06 |
+| Acknowledged idle frames using the video hotfix transport | Idle applies to face only; AI responses remain private | — |
+
+[OS 2.4 firmware](firmware/ORBI_Single_24/ORBI_Single_24.ino) · [Beginner Startup Guide v0.05](docs/STARTUP_v0.05.md) · [Full changelog](CHANGELOG.md)
+
+Use the full v0.05 HQ ZIP distributed in chat and reflash OS 2.4. Upload an image or short video via Idle Studio. Custom media is local and needs HQ running; the built-in screensaver works after loss of USB communication while powered. Reconnect HQ after power cycle. Video loops use at most the first 15 seconds, sampled at 2 FPS, actual playback speed depends on USB.
+
+User reported all v0.04.1 system tests passed. 29 mock backend tests and syntax checks passed for v0.05; full Vite build, Arduino compilation and physical v0.05 testing remain unverified.
+
 ## Update v0.04.1 — Video Playback Hotfix
 
-**Latest development release: v0.04.1 · firmware OS 2.3**
+**Previous development release: v0.04.1 · firmware OS 2.3**
 
 - **Added:** Checkerboard test, confirmed frame count, video-mode and chunk acknowledgements.
 - **Changed:** Smaller acknowledged USB packets; frame rate depends on throughput.
@@ -70,7 +86,7 @@ Use a Seeed Studio XIAO ESP32C3, a four-pin 128 × 64 SH1106 I²C OLED and a 3.3
 
 ## Build ORBI
 
-1. Open [ORBI_Single_23.ino](firmware/ORBI_Single_23/ORBI_Single_23.ino) in Arduino IDE. Install the **esp32 by Espressif Systems** board package and select **XIAO_ESP32C3**.
+1. Open [ORBI_Single_24.ino](firmware/ORBI_Single_24/ORBI_Single_24.ino) in Arduino IDE. Install the **esp32 by Espressif Systems** board package and select **XIAO_ESP32C3**.
 2. Install **Adafruit SH110X**, **Adafruit GFX Library** and **ArduinoJson 7.x**. Accept library dependencies when prompted.
 3. For weather and clock sync, enter a 2.4 GHz network in the local sketch's `WIFI_NAME` and `WIFI_PASS` fields. Keep those values private. Blank credentials support offline faces, games and the focus timer.
 4. Enable **USB CDC On Boot** when available. Select the board's COM port, verify and upload. If the application exceeds the default partition, the XIAO board menu offers **Minimal SPIFFS (1.9MB APP with OTA)**.
