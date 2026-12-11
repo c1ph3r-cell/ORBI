@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <time.h>
 #include <esp_wifi.h>
+#include <esp_now.h>
 #include <esp_wifi_default.h>
 #include <freertos/event_groups.h>
 #include <esp_netif.h>
@@ -85,6 +86,22 @@ inline int offsetHours(const tm &u,bool london) {
   return summer ? -4 : -5;
 }
 
+// ESP-NOW station packet v1. int32 fields are little-endian on both ESP32s.
+struct RoomPacket { uint32_t tag; int32_t temp100, rh100, lux; };
+static_assert(sizeof(RoomPacket) == 16);
+struct RoomReading { RoomPacket packet; uint32_t receivedAt; };
+static QueueHandle_t roomQueue;
+static bool showRoom = false;
+
+static void receiveRoom(const esp_now_recv_info_t*, const uint8_t* data, int size);
+static void receiveRoom(const esp_now_recv_info_t*, const uint8_t* data, int size) {
+  RoomReading reading{};
+  if (size != sizeof(RoomPacket)) return;
+  memcpy(&reading.packet, data, sizeof(RoomPacket));
+  if (reading.packet.tag != 0x44423032) return;
+  reading.receivedAt = millis();
+  xQueueOverwrite(roomQueue, &reading);
+}
 static QueueHandle_t updates;
 static EventGroupHandle_t wifiEvents;
 static bool wifiOnline();
@@ -116,7 +133,10 @@ static bool beginStation() {
   memcpy(cfg.sta.ssid,WIFI_NAME,ssidLen); memcpy(cfg.sta.password,WIFI_PASS,passLen);
   if (esp_wifi_set_storage(WIFI_STORAGE_RAM)!=ESP_OK || esp_wifi_set_mode(WIFI_MODE_STA)!=ESP_OK ||
       esp_wifi_set_config(WIFI_IF_STA,&cfg)!=ESP_OK || esp_wifi_start()!=ESP_OK) return false;
-  esp_wifi_connect();
+  if (roomQueue && (esp_now_init()!=ESP_OK || esp_now_register_recv_cb(receiveRoom)!=ESP_OK))
+    Serial.println("Room receiver setup failed");
+  if (WIFI_NAME[0]) esp_wifi_connect();
+  else esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
   return true;
 }
 static const char url[] =
@@ -191,6 +211,7 @@ static void network(void*) {
   if (!beginStation()) {
     Serial.println("Wi-Fi setup failed"); vTaskDelete(nullptr); return;
   }
+  if (!WIFI_NAME[0]) { vTaskDelete(nullptr); return; }
   configTzTime("IST-5:30", "pool.ntp.org", "time.google.com");
   uint32_t lastTry = 0, interval = 0, lastJoin = millis();
   for (;;) {
@@ -209,7 +230,7 @@ static void network(void*) {
 }
 void startNetwork();
 void startNetwork() {
-  if (!WIFI_NAME[0]) return;
+  roomQueue=xQueueCreate(1,sizeof(RoomReading));
   wifiEvents=xEventGroupCreate();
   if (!wifiEvents) return;
   updates = xQueueCreate(1, sizeof(Weather));
@@ -639,10 +660,12 @@ static void control(Gesture g,uint32_t now) {
     return;
   }
   if (g == Tap) {
+    if (page == 2 && showRoom) { showRoom = false; return; }
     if (showDetailPage) showDetailPage = false;
     else page = (page+1)%5;
     showMood = false;
   } else if (g == Hold) {
+    if (page == 2) showRoom = false;
     if (page == 0) {
       selected = (selected+1) % (MoodCount+1);
       if (selected == MoodCount) selected = -1;
@@ -653,7 +676,8 @@ static void control(Gesture g,uint32_t now) {
     if (page == 0) {
       heartBurst = true;
       heartStarted = now;
-    } else if (page == 3) focusTimer.presetOrReset();
+    } else if (page == 2) { showRoom = !showRoom; showDetailPage = false; }
+    else if (page == 3) focusTimer.presetOrReset();
     else if (page == 1) {
       if (showDetailPage) eastClocks=!eastClocks;
       showDetailPage=true;
@@ -865,6 +889,26 @@ static void icon(int code,int x,int y) {
 }
 static void weatherPage(uint32_t now);
 static void weatherPage(uint32_t now) {
+  if (showRoom) {
+    header("ROOM STATION");
+    RoomReading r{};
+    if (!roomQueue || xQueuePeek(roomQueue,&r,0)!=pdTRUE) {
+      center(27,"Waiting for station");
+    } else if (millis()-r.receivedAt >= 10000) {
+      center(27,"Station offline");
+    } else {
+      oled.setCursor(1,18); oled.print("Temp   ");
+      if(r.packet.temp100==INT32_MIN) oled.print("--"); else oled.print(r.packet.temp100/100.0,1);
+      oled.print(" C");
+      oled.setCursor(1,32); oled.print("RH     ");
+      if(r.packet.rh100<0) oled.print("--"); else oled.print(r.packet.rh100/100.0,1);
+      oled.print(" %");
+      oled.setCursor(1,46); oled.print("Light  ");
+      if(r.packet.lux<0) oled.print("--"); else oled.print(r.packet.lux);
+      oled.print(" lx");
+    }
+    return;
+  }
   header(showDetailPage?"3-DAY FORECAST":"NEW DELHI");
   if (!weather.valid) {
     const char *msg=!WIFI_NAME[0]?"Set Wi-Fi in Settings":

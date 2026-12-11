@@ -1,0 +1,7 @@
+ORBI room station | Arduino-ESP32 3.x
+XIAO receiver: firmware/ORBI_Single_24/ORBI_Single_24.ino, XIAO_ESP32C3, USB CDC On Boot enabled. Install Adafruit SH110X, Adafruit GFX and ArduinoJson 7 with dependencies.
+Sender: firmware/ORBI_SensorStation/ORBI_SensorStation.ino, ESP32 Dev Module (classic WROOM, 38-pin). Install Adafruit AHTX0 with dependencies.
+AHT20: VIN/VCC to 3V3, GND to GND, SDA to GPIO21, SCL to GPIO22.
+BH1750: VIN/VCC to 3V3, GND to GND, SDA to GPIO25, SCL to GPIO26. Default address 0x23; use lightAddr=0x5C if ADDR is high.
+Use separate USB power. One station broadcasts over ESP-NOW; no cable or manual MAC pairing between boards. Leave WIFI_NAME and WIFI_PASS empty on both for offline channel 1. To keep internet weather, copy the same 2.4 GHz router/hotspot settings into both local sketches before flashing. Both radios must use the same channel. Use a single active room station in range.
+Close HQ and Serial Monitor before uploading. Upload each sketch to its corresponding board/port. Reopen HQ after flashing. From face tap twice as separate single taps to navigate via clock to weather. Then double-tap quickly to open ROOM STATION. Tap once to return. Cover BH1750 to see lux fall. Dashes mean missing sensor and Station offline means no packet for 10 s after first contact.
